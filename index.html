@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Brief: RAG Architecture Strategy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --executive-blue: #1e3a8a;
+            --executive-light-blue: #3b82f6;
+            --executive-green: #047857;
+            --executive-red: #dc2626;
+            --executive-yellow: #d97706;
+            --executive-gray: #4b5563;
+            --executive-light-gray: #f3f4f6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f8fafc;
+            color: var(--executive-gray);
+            line-height: 1.5;
+        }
+        
+        .executive-dashboard {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Executive Header */
+        .executive-header {
+            background: linear-gradient(135deg, var(--executive-blue) 0%, #1e40af 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(30, 58, 138, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .executive-header:before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 30px 30px;
+            opacity: 0.1;
+        }
+        
+        .header-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+        }
+        
+        .header-subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            margin-bottom: 25px;
+            max-width: 800px;
+        }
+        
+        .header-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            margin-top: 30px;
+        }
+        
+        .stat-box {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 200px;
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        /* Executive Summary */
+        .executive-summary {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .summary-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: var(--executive-blue);
+            margin-bottom: 20px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-icon {
+            margin-right: 12px;
+            color: var(--executive-light-blue);
+        }
+        
+        .key-points {
+            list-style-type: none;
+        }
+        
+        .key-points li {
+            margin-bottom: 15px;
+            padding-left: 32px;
+            position: relative;
+        }
+        
+        .key-points li:before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--executive-light-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        
+        .key-points li:nth-child(1):before { content: '1'; }
+        .key-points li:nth-child(2):before { content: '2'; }
+        .key-points li:nth-child(3):before { content: '3'; }
+        .key-points li:nth-child(4):before { content: '4'; }
+        .key-points li:nth-child(5):before { content: '5'; }
+        
+        /* Strategic Positioning Matrix */
+        .positioning-matrix {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .matrix-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .matrix-quadrant {
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            min-height: 220px;
+        }
+        
+        .quadrant-1 {
+            background-color: #dcfce7;
+            border: 2px solid #22c55e;
+            grid-column: 1 / span 2;
+        }
+        
+        .quadrant-2 {
+            background-color: #fef3c7;
+            border: 2px solid #f59e0b;
+            grid-column: 3 / span 2;
+        }
+        
+        .quadrant-3 {
+            background-color: #fee2e2;
+            border: 2px solid #ef4444;
+            grid-column: 1 / span 2;
+        }
+        
+        .quadrant-4 {
+            background-color: #dbeafe;
+            border: 2px solid #3b82f6;
+            grid-column: 3 / span 2;
+        }
+        
+        .quadrant-title {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .quadrant-arch {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .arch-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .badge-recommended { background-color: #22c55e; color: white; }
+        .badge-consider { background-color: #f59e0b; color: white; }
+        .badge-avoid { background-color: #ef4444; color: white; }
+        .badge-specialized { background-color: #3b82f6; color: white; }
+        
+        /* Investment & ROI Section */
+        .investment-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .roi-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .roi-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            border-top: 4px solid var(--executive-green);
+        }
+        
+        .roi-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--executive-gray);
+        }
+        
+        .roi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--executive-green);
+        }
+        
+        .roi-subtext {
+            font-size: 0.9rem;
+            color: var(--executive-gray);
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+        
+        /* Risk Assessment */
+        .risk-assessment {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+        }
+        
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+        
+        .risk-card {
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 5px solid;
+        }
+        
+        .risk-high {
+            border-left-color: var(--executive-red);
+            background-color: #fef2f2;
+        }
+        
+        .risk-medium {
+            border-left-color: var(--executive-yellow);
+            background-color: #fffbeb;
+        }
+        
+        .risk-low {
+            border-left-color: var(--executive-green);
+            background-color: #f0fdf4;
+        }
+        
+        .risk-title {
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .risk-icon {
+            margin-right: 10px;
+        }
+        
+        /* Recommendation Cards */
+        .recommendation-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .rec-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid var(--executive-light-blue);
+            transition: transform 0.3s;
+        }
+        
+        .rec-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .rec-card.highlight {
+            border-top-color: var(--executive-green);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .rec-card.highlight:after {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: 15px;
+            right: -30px;
+            background-color: var(--executive-green);
+            color: white;
+            padding: 5px 30px;
+            transform: rotate(45deg);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .rec-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--executive-blue);
+            margin-bottom: 15px;
+        }
+        
+        .rec-timeline {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: var(--executive-light-blue);
+            font-weight: 600;
+        }
+        
+        .timeline-icon {
+            margin-right: 8px;
+        }
+        
+        /* Executive Footer */
+        .executive-footer {
+            text-align: center;
+            padding: 30px;
+            background-color: white;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            margin-top: 20px;
+        }
+        
+        .next-steps {
+            font-weight: 600;
+            color: var(--executive-blue);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+        
+        .footer-note {
+            color: var(--executive-gray);
+            font-size: 0.9rem;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 1024px) {
+            .executive-summary,
+            .investment-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .matrix-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .matrix-quadrant {
+                grid-column: 1;
+            }
+            
+            .header-title {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-stats {
+                flex-direction: column;
+            }
+            
+            .stat-box {
+                min-width: 100%;
+            }
+            
+            .roi-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="executive-dashboard">
+        <!-- Executive Header -->
+        <div class="executive-header">
+            <div class="header-content">
+                <h1 class="header-title">RAG Architecture Investment Strategy</h1>
+                <div class="header-subtitle">A strategic framework for selecting Retrieval-Augmented Generation architectures with maximum ROI and minimal risk</div>
+                
+                <div class="header-stats">
+                    <div class="stat-box">
+                        <div class="stat-value">5-Step</div>
+                        <div class="stat-label">Decision Framework</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">15%</div>
+                        <div class="stat-label">Error Reduction in Healthcare</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">95% Fast / 5% Verified</div>
+                        <div class="stat-label">Optimal Blending Strategy</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-value">< 1s</div>
+                        <div class="stat-label">Target Response Time</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Executive Summary -->
+        <div class="executive-summary">
+            <div class="summary-card">
+                <h2 class="section-title">
+                    <i class="fas fa-chess-king section-icon"></i> Executive Summary
+                </h2>
+                <p style="margin-bottom: 20px; font-size: 1.1rem;">
+                    Selecting the right RAG architecture is a strategic decision impacting cost, performance, and competitive advantage. This framework provides a proven 5-step methodology to maximize ROI while minimizing technical risk.
+                </p>
+                <ul class="key-points">
+                    <li><strong>Start Simple:</strong> Begin with Standard RAG to establish fundamentals before adding complexity</li>
+                    <li><strong>Strategic Positioning:</strong> Match architecture to business objectives, not just technical requirements</li>
+                    <li><strong>ROI-Focused:</strong> Balance implementation cost against accuracy gains and error reduction</li>
+                    <li><strong>Risk Management:</strong> Avoid over-engineering; complexity without fundamentals yields poor results</li>
+                    <li><strong>Strategic Blending:</strong> Combine architectures for optimal performance across different scenarios</li>
+                </ul>
+            </div>
+            
+            <div class="summary-card">
+                <h2 class="section-title">
+                    <i class="fas fa-bullseye section-icon"></i> Business Impact
+                </h2>
+                <div style="margin-top: 20px;">
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 700; color: var(--executive-green); margin-bottom: 5px;">Accuracy Critical Systems</div>
+                        <div style="font-size: 0.95rem;">15% reduction in diagnostic errors (Healthcare RAG implementations)</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 700; color: var(--executive-blue); margin-bottom: 5px;">Performance Benchmarks</div>
+                        <div style="font-size: 0.95rem;">Chat: &lt;1 second response | Voice: ~2.5 seconds (DoorDash implementation)</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px;">
+                        <div style="font-weight: 700; color: var(--executive-yellow); margin-bottom: 5px;">Cost Efficiency</div>
+                        <div style="font-size: 0.95rem;">Standard RAG provides 80% of value at 20% of complex implementation cost</div>
+                    </div>
+                    
+                    <div>
+                        <div style="font-weight: 700; color: var(--executive-red); margin-bottom: 5px;">Risk Warning</div>
+                        <div style="font-size: 0.95rem;">Adding complexity to a broken Standard RAG yields a complex broken system</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Strategic Positioning Matrix -->
+        <div class="positioning-matrix">
+            <h2 class="section-title">
+                <i class="fas fa-chart-network section-icon"></i> Strategic Architecture Positioning
+            </h2>
+            <p style="margin-bottom: 20px;">
+                Position RAG architectures based on business value vs. implementation complexity. Focus investments where they deliver maximum strategic advantage.
+            </p>
+            
+            <div class="matrix-container">
+                <div class="matrix-quadrant quadrant-1">
+                    <div class="quadrant-title">High Value / Low Complexity</div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-recommended">RECOMMENDED</span> Standard RAG
+                    </div>
+                    <p style="font-size: 0.95rem; margin-top: 10px;">
+                        Foundation for all projects. Delivers maximum ROI. Start here regardless of final architecture.
+                    </p>
+                </div>
+                
+                <div class="matrix-quadrant quadrant-2">
+                    <div class="quadrant-title">High Value / High Complexity</div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-consider">CONSIDER</span> Adaptive RAG
+                    </div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-consider">CONSIDER</span> Corrective RAG
+                    </div>
+                    <p style="font-size: 0.95rem; margin-top: 10px;">
+                        For accuracy-critical applications. Justify complexity with measurable business impact.
+                    </p>
+                </div>
+                
+                <div class="matrix-quadrant quadrant-3">
+                    <div class="quadrant-title">Low Value / High Complexity</div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-avoid">AVOID</span> Agentic RAG (unless needed)
+                    </div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-avoid">AVOID</span> GraphRAG (without relational data)
+                    </div>
+                    <p style="font-size: 0.95rem; margin-top: 10px;">
+                        Maximum complexity with minimal business value. Only pursue with clear justification.
+                    </p>
+                </div>
+                
+                <div class="matrix-quadrant quadrant-4">
+                    <div class="quadrant-title">Specialized Value / Variable Complexity</div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-specialized">SPECIALIZED</span> Conversational RAG
+                    </div>
+                    <div class="quadrant-arch">
+                        <span class="arch-badge badge-specialized">SPECIALIZED</span> Self-RAG
+                    </div>
+                    <p style="font-size: 0.95rem; margin-top: 10px;">
+                        For specific use cases. Implement only when requirements clearly match capabilities.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Investment & ROI Section -->
+        <div class="investment-section">
+            <div class="summary-card">
+                <h2 class="section-title">
+                    <i class="fas fa-chart-line section-icon"></i> Investment & ROI Analysis
+                </h2>
+                <p style="margin-bottom: 20px;">
+                    Strategic investment in RAG architecture should be guided by business objectives, not technical fascination.
+                </p>
+                
+                <div class="roi-metrics">
+                    <div class="roi-card">
+                        <div class="roi-title">Standard RAG ROI</div>
+                        <div class="roi-value">5:1</div>
+                        <div class="roi-subtext">Highest ROI for initial implementation</div>
+                    </div>
+                    
+                    <div class="roi-card">
+                        <div class="roi-title">Accuracy Improvement</div>
+                        <div class="roi-value">15-25%</div>
+                        <div class="roi-subtext">With Corrective/GraphRAG for critical apps</div>
+                    </div>
+                    
+                    <div class="roi-card">
+                        <div class="roi-title">Cost Multiplier</div>
+                        <div class="roi-value">3-5x</div>
+                        <div class="roi-subtext">Complex vs. Standard implementation</div>
+                    </div>
+                    
+                    <div class="roi-card">
+                        <div class="roi-title">Time to Value</div>
+                        <div class="roi-value">4-6 weeks</div>
+                        <div class="roi-subtext">Standard RAG vs. 3-6 months for complex</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="summary-card">
+                <h2 class="section-title">
+                    <i class="fas fa-balance-scale section-icon"></i> Decision Drivers
+                </h2>
+                <div style="margin-top: 20px;">
+                    <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
+                        <div style="font-weight: 700; color: var(--executive-blue); margin-bottom: 8px;">Accuracy Requirements</div>
+                        <div style="font-size: 0.95rem;">Life-or-death (healthcare) vs. general knowledge (internal wiki)</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
+                        <div style="font-weight: 700; color: var(--executive-blue); margin-bottom: 8px;">Budget Constraints</div>
+                        <div style="font-size: 0.95rem;">Standard RAG for limited budget; complex architectures require 3-5x investment</div>
+                    </div>
+                    
+                    <div style="margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid #e5e7eb;">
+                        <div style="font-weight: 700; color: var(--executive-blue); margin-bottom: 8px;">Performance Needs</div>
+                        <div style="font-size: 0.95rem;">Chat: &lt;1 second | Voice: ~2.5 seconds | Batch: Variable</div>
+                    </div>
+                    
+                    <div>
+                        <div style="font-weight: 700; color: var(--executive-blue); margin-bottom: 8px;">Strategic Value</div>
+                        <div style="font-size: 0.95rem;">Competitive advantage vs. operational efficiency vs. compliance requirement</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Risk Assessment -->
+        <div class="risk-assessment">
+            <h2 class="section-title">
+                <i class="fas fa-exclamation-triangle section-icon"></i> Risk Assessment
+            </h2>
+            <p style="margin-bottom: 20px;">
+                Strategic risks associated with RAG architecture decisions and mitigation strategies.
+            </p>
+            
+            <div class="risk-grid">
+                <div class="risk-card risk-high">
+                    <div class="risk-title">
+                        <i class="fas fa-radiation-alt risk-icon"></i> Over-Engineering Risk
+                    </div>
+                    <p>Adding complexity without fixing Standard RAG fundamentals yields a complex broken system.</p>
+                    <div style="margin-top: 15px; font-weight: 600; font-size: 0.9rem;">Mitigation: Start with Standard RAG, validate, then add complexity incrementally.</div>
+                </div>
+                
+                <div class="risk-card risk-medium">
+                    <div class="risk-title">
+                        <i class="fas fa-tachometer-alt risk-icon"></i> Performance Risk
+                    </div>
+                    <p>Complex architectures may fail latency requirements (&lt;1s for chat, ~2.5s for voice).</p>
+                    <div style="margin-top: 15px; font-weight: 600; font-size: 0.9rem;">Mitigation: Implement Adaptive RAG to route simple queries through fast path.</div>
+                </div>
+                
+                <div class="risk-card risk-low">
+                    <div class="risk-title">
+                        <i class="fas fa-wallet risk-icon"></i> Budget Overrun Risk
+                    </div>
+                    <p>Complex architectures cost 3-5x more than Standard RAG with diminishing returns.</p>
+                    <div style="margin-top: 15px; font-weight: 600; font-size: 0.9rem;">Mitigation: Use blended approach (95% Standard + 5% Corrective for critical).</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommendation Cards -->
+        <h2 class="section-title" style="margin-bottom: 25px;">
+            <i class="fas fa-flag-checkered section-icon"></i> Strategic Recommendations
+        </h2>
+        
+        <div class="recommendation-cards">
+            <div class="rec-card highlight">
+                <div class="rec-title">Phase 1: Foundation</div>
+                <div class="rec-timeline">
+                    <i class="fas fa-calendar-alt timeline-icon"></i> Weeks 1-6
+                </div>
+                <p>Implement Standard RAG with proper chunking, embeddings, and evaluation. Establish monitoring baseline. <strong>This is non-negotiable for all projects.</strong></p>
+            </div>
+            
+            <div class="rec-card">
+                <div class="rec-title">Phase 2: Strategic Enhancement</div>
+                <div class="rec-timeline">
+                    <i class="fas fa-calendar-alt timeline-icon"></i> Weeks 7-12
+                </div>
+                <p>Based on Phase 1 results and business requirements, selectively add: Conversational memory (if needed), Adaptive routing (for varying complexity), or Hybrid search.</p>
+            </div>
+            
+            <div class="rec-card">
+                <div class="rec-title">Phase 3: Specialized Implementation</div>
+                <div class="rec-timeline">
+                    <i class="fas fa-calendar-alt timeline-icon"></i> Months 4-6
+                </div>
+                <p>For accuracy-critical applications (healthcare, legal, finance), implement Corrective or GraphRAG only after proving business case with measurable ROI.</p>
+            </div>
+        </div>
+        
+        <!-- Executive Footer -->
+        <div class="executive-footer">
+            <div class="next-steps">Next Steps for Executive Decision</div>
+            <div class="footer-note">
+                1. Mandate Standard RAG as starting point for all projects | 2. Require business case with measurable ROI for complex architectures | 3. Approve incremental approach: Foundation → Enhancement → Specialization | 4. Establish monitoring to track accuracy, latency, and cost metrics
+            </div>
+            <div style="margin-top: 20px; font-size: 0.85rem; color: var(--executive-gray);">
+                Prepared for Executive Review • Based on industry implementation data and ROI analysis
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add interactivity to risk cards
+            const riskCards = document.querySelectorAll('.risk-card');
+            riskCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Toggle highlight
+                    riskCards.forEach(c => c.style.boxShadow = 'none');
+                    this.style.boxShadow = '0 5px 15px rgba(0, 0, 0, 0.1)';
+                    
+                    // Reset after 2 seconds
+                    setTimeout(() => {
+                        this.style.boxShadow = 'none';
+                    }, 2000);
+                });
+            });
+            
+            // Animate recommendation cards on scroll
+            const recCards = document.querySelectorAll('.rec-card');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            recCards.forEach(card => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                card.style.transition = 'opacity 0.5s, transform 0.5s';
+                observer.observe(card);
+            });
+            
+            // Add animation to ROI metrics
+            const roiValues = document.querySelectorAll('.roi-value');
+            roiValues.forEach(value => {
+                const originalText = value.textContent;
+                value.textContent = '0';
+                
+                setTimeout(() => {
+                    let current = 0;
+                    const target = originalText;
+                    const increment = 1;
+                    const duration = 1500;
+                    const steps = duration / 50;
+                    
+                    const timer = setInterval(() => {
+                        current += increment;
+                        value.textContent = current;
+                        
+                        if (current >= parseInt(target)) {
+                            value.textContent = target;
+                            clearInterval(timer);
+                        }
+                    }, duration / steps);
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
